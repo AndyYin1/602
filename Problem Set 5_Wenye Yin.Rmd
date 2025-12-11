@@ -1,0 +1,284 @@
+---
+title: "Problem Set 5"
+author: "Wenye Yin"
+date: "2025-12-11"
+output:
+  pdf_document:
+    latex_engine: xelatex
+  html_document: default
+---
+
+PART 1
+```{r setup, include=TRUE}
+###########################################################
+## Setup 
+###########################################################
+
+set.seed(123)  # make results reproducible
+
+# True parameters for the data generating process (DGP)
+beta0_true <- 1      # intercept
+beta1_true <- 2      # effect of treatment
+beta2_true <- 1.5    # effect of confounder
+sigma_true <- 1      # sd of error term
+
+# Sample size for one dataset
+n <- 500
+
+# A small helper function to simulate ONE dataset
+simulate_data <- function(n) {
+  # confounder X (continuous)
+  confound <- rnorm(n, mean = 0, sd = 1)
+  
+  # treatment variable, correlated with confound 
+  # if rho != 0, then treat and confound are correlated
+  treat <- 0.5 * confound + rnorm(n, mean = 0, sd = 1)
+  
+  # error term
+  eps <- rnorm(n, mean = 0, sd = sigma_true)
+  
+  # outcome generated from true linear model
+  Y <- beta0_true + beta1_true * treat + beta2_true * confound + eps
+  
+  data.frame(Y = Y, treat = treat, confound = confound)
+}
+
+###########################################################
+## Part 1: Fit the true model on one simulated dataset
+###########################################################
+
+# Simulate one dataset
+dat <- simulate_data(n)
+
+# True model: Y ~ treat + confound
+true_model <- lm(Y ~ treat + confound, data = dat)
+
+# Print summary table for the true model
+summary(true_model)
+
+
+###########################################################
+## Part 1(a): Show CLT for the treatment coefficient
+##            under the TRUE model (Y ~ treat + confound)
+###########################################################
+
+# Number of Monte Carlo repetitions
+n_sims <- 1000
+
+# Empty vector to store the estimated beta1 from each simulation
+beta1_estimates_true <- numeric(n_sims)
+
+for (i in 1:n_sims) {
+  # simulate a new dataset each time
+  dat_i <- simulate_data(n)
+  fit_i <- lm(Y ~ treat + confound, data = dat_i)
+  
+  # store the coefficient on "treat"
+  beta1_estimates_true[i] <- coef(fit_i)["treat"]
+}
+
+# Look at the mean and sd of the sampling distribution
+mean(beta1_estimates_true)
+sd(beta1_estimates_true)
+
+# Plot the sampling distribution and check if it looks approximately normal
+hist(
+  beta1_estimates_true,
+  breaks = 30,
+  main = "Sampling distribution of beta1 (true model: Y ~ treat + confound)",
+  xlab = "Estimated beta1 for treat"
+)
+abline(v = beta1_true, lwd = 2)  # true value
+
+# a quick QQ-plot to see normality
+qqnorm(beta1_estimates_true,
+       main = "QQ plot of beta1 estimates (true model)")
+qqline(beta1_estimates_true)
+
+
+###########################################################
+## Part 1(b): Bootstrap standard error for beta1 (treat)
+##            using ONE fixed dataset
+###########################################################
+
+# Fix one dataset (already have 'dat' above)
+# will bootstrap from this dataset
+
+B <- 1000  # number of bootstrap replications
+beta1_boot <- numeric(B)
+
+for (b in 1:B) {
+  # sample row indices with replacement
+  idx <- sample(1:nrow(dat), size = nrow(dat), replace = TRUE)
+  boot_dat <- dat[idx, ]
+  
+  # fit the true model on the bootstrap sample
+  fit_b <- lm(Y ~ treat + confound, data = boot_dat)
+  
+  # store beta1 (treat) estimate
+  beta1_boot[b] <- coef(fit_b)["treat"]
+}
+
+# Bootstrap standard error = sd of bootstrap estimates
+bootstrap_se_beta1 <- sd(beta1_boot)
+bootstrap_se_beta1
+
+# Compare with the "usual" SE from lm()
+summary(true_model)$coefficients["treat", "Std. Error"]
+
+# look at bootstrap distribution
+hist(
+  beta1_boot,
+  breaks = 30,
+  main = "Bootstrap distribution of beta1 (true model)",
+  xlab = "Bootstrap beta1 for treat"
+)
+abline(v = mean(beta1_boot), lwd = 2)
+
+
+###########################################################
+## Part 1(c): Omit the confounder – model Y ~ treat only
+##            and repeat CLT check for beta1
+###########################################################
+
+# will simulate again many datasets, but now fit the WRONG model:
+#    Y ~ treat
+# This omits the confounder, so biased estimates for beta1 are expected.
+
+beta1_estimates_omitted <- numeric(n_sims)
+
+for (i in 1:n_sims) {
+  dat_i <- simulate_data(n)
+  
+  # WRONG / misspecified model: omit confounder
+  fit_i_wrong <- lm(Y ~ treat, data = dat_i)
+  
+  beta1_estimates_omitted[i] <- coef(fit_i_wrong)["treat"]
+}
+
+# Look at the mean and sd of this "wrong" sampling distribution
+mean(beta1_estimates_omitted)
+sd(beta1_estimates_omitted)
+
+# Plot the sampling distribution of beta1 under the omitted-variable model
+hist(
+  beta1_estimates_omitted,
+  breaks = 30,
+  main = "Sampling distribution of beta1 (wrong model: Y ~ treat only)",
+  xlab = "Estimated beta1 for treat"
+)
+abline(v = beta1_true, lwd = 2)  # true value, for reference
+
+# QQ-plot for the omitted-variable case
+qqnorm(beta1_estimates_omitted,
+       main = "QQ plot of beta1 estimates (wrong model)")
+qqline(beta1_estimates_omitted)
+
+
+```
+
+ - In Part 1(a), the histogram of beta1_estimates_true should look roughly normal,
+   centered pretty close to the true value beta1_true (here = 2).
+   This is basically the CLT kicking in for the OLS estimator.
+
+ - The bootstrap SE in Part 1(b) should be close to the usual SE from summary(lm()),
+   which shows bootstrap is a reasonable way to estimate uncertainty.
+
+ - In Part 1(c), even though the histogram of beta1_estimates_omitted still looks
+   kind of normal (CLT still works), its center (mean) will usually NOT be near
+   2 (the true beta1). It will be shifted because of omitted variable bias.
+
+ - It suggests that  using a normal-based test (t-test, confidence interval, etc.)
+   is only meaningful if the model is correctly specified. If we drop confounders,
+   the sampling distribution of the estimator is "nicely normal" but centered at
+   the wrong place, so those tests can be very misleading.
+   
+   
+   
+ PART 2
+```{r}
+# load packages and set seed
+library(dplyr)
+set.seed(123)
+# Use a small simulated dataset of male and female heights.
+# The data are not real but are designed to look realistic: men are usually taller on average.
+
+#Simulate data
+n_male <- 200
+n_female <- 200
+
+male_heights <- rnorm(n_male, mean = 175, sd = 7)
+female_heights <- rnorm(n_female, mean = 162, sd = 6)
+
+gender <- c(rep("Male", n_male), rep("Female", n_female))
+height <- c(male_heights, female_heights)
+
+dat <- data.frame(
+gender = gender,
+height = height
+)
+
+head(dat)
+
+# Hypotheses:
+# hypothesis (H0): The mean height of males and females is the same.
+# Alternative hypothesis (H1): The mean height of males and females is different.
+
+# will use a two-sample t-test, because the population variances are unknown and the sample size is moderate.
+# use a significance level of α = 0.05.
+
+
+t_test_result <- t.test(height ~ gender, data = dat)
+t_test_result
+
+# The p-value tells us whether the difference in means is statistically significant.
+# If p < 0.05, we reject the null hypothesis and conclude that male and female heights are not equal.
+
+dat %>%
+group_by(gender) %>%
+summarize(mean_height = mean(height))
+
+# Sample Means:
+# Female mean height: 162.25 cm
+# Male mean height: 174.94 cm
+
+# Statistically:
+# Because the p-value is far below 0.05, I reject the null hypothesis. There is strong statistical evidence 
+# that the mean heights of males and females are different.
+
+# Substantively:
+# In practical terms, males are about 12–13 cm taller than females on average. 
+# This difference is not only statistically significant but also meaningful in real-world terms.
+
+# t-test Results
+# 95% CI for the mean difference: [-13.93, -11.45]
+# p-value: < 2.2e-16
+
+# now fit a linear model predicting height from gender.
+# R will code Female = 0 and Male = 1 automatically.
+
+lm_fit <- lm(height ~ gender, data = dat)
+summary(lm_fit)
+
+# The intercept (162.25) is the mean height for the reference group (Female).
+
+# genderMale coefficient: 
+# The coefficient 12.69 means that males are predicted to be about 12.69 cm taller than females on average.
+
+# Standard errors: 
+# The small standard errors (0.45 and 0.63) show that the estimates are very precise.
+
+# t values and p-values: 
+# Both t values are very large and the p-values are extremely small (< 2e-16).
+# This indicates that both coefficients are statistically significant, especially the effect of gender.
+
+# Model Interpretation:
+# Gender alone explains about 50% of the variation in height (R² = 0.505).
+# The results of the linear model are consistent with the t-test, showing a clear and significant height difference 
+# between males and females.
+```
+   
+This analysis uses simulated height data to test whether males and females differ in average height. A two-sample t-test shows a p-value far below 0.05, so we reject the null hypothesis and conclude that the mean heights are significantly different. On average, males are about 12–13 cm taller than females.
+
+Using the same data, a linear regression model confirms this result. The intercept gives the female mean height, and the coefficient for males shows that males are estimated to be about 12.7 cm taller. The coefficient is highly statistically significant, indicating that gender is an important predictor of height.
+   

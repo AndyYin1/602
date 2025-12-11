@@ -1,0 +1,325 @@
+---
+title: "Problem Set 3"
+author: "Wenye Yin"
+date: "2025-11-26"
+output:
+  pdf_document:
+    includes: null
+    latex_engine: xelatex
+header-includes:
+  - \usepackage{parskip}
+
+---
+
+Part 1
+
+
+1. Research Goals
+Fearon and Laitin (2003) pursue an explanatory research goal rather than strict causal inference or prediction. Their central question is: “What explains the recent prevalence of violent civil conflict around the world?” and “Why have some countries had civil wars while others have not?”.
+They aim to evaluate competing theories of civil war onset, particularly the claim that ethnic diversity or ethnic antagonism drives conflict, and to argue instead that conditions favoring insurgency (low income, weak states, rough terrain) provide a more powerful explanation.
+
+
+2. Estimands
+For H1:
+The theoretical estimand: the true marginal effect of ethnic (or religious) diversity on a country’s underlying probability of civil war onset.
+The empirical estimand: the estimated coefficient on diversity measures such as ELF, largest group share, number of languages, and religious fractionalization in the logit regression predicting civil war onset.
+
+For H2:
+The theoretical estimand: the true interaction effect of ethnic diversity and economic development on the probability of civil war onset.
+The empirical estimand: the estimated coefficient on the interaction term between an ethnic diversity measure (such as ELF) and per capita income in the authors’ logit specification of civil war onset. This coefficient captures how the association between ethnic diversity and observed civil war onset changes as income varies.
+
+For H3:
+The theoretical estimand: the true difference in civil war onset probabilities between countries with a dominant ethnic majority plus a sizeable minority and those without such a structure.
+The empirical estimand: the estimated logit coefficient on a dummy variable indicating countries where the largest group ≥49% and the second largest ≥7%.
+
+For H4:
+The theoretical estimand: the true marginal effect of political democracy and civil liberties on a country’s probability of civil war onset.
+The empirical estimand: the estimated coefficients on democracy (Polity scores) and civil liberties indicators in the logit regressions.
+
+For H5:
+The theoretical estimand: the true causal effect of language or religious discrimination on the probability of civil war onset, holding other country characteristics constant.
+The empirical estimand: The estimated logit coefficient on state-discrimination indicators (like language/religion privilege policies).
+
+For H6:
+The theoretical estimand: The true marginal effect of income inequality on the underlying probability of civil war onset.
+The empirical estimand: the estimated coefficient on inequality measures (Gini) in the civil-war logit model.
+
+For H7:
+The theoretical estimand: the marginal effect of ethnic diversity on the probability of ethnic civil war, conditional on having a minority ≥5% of the population.
+The empirical estimand: the estimated coefficient on diversity measures (ELF) in a logit model restricted to ethnic-war onset and to countries with a ≥5% minority.
+
+For H8:
+The theoretical estimand: the true causal effects of rough terrain, foreign sanctuaries, and rural social bases on insurgents’ ability to operate, reflected in higher civil war onset risk.
+The empirical estimand: the estimated coefficients on: log(% mountainous terrain); indicators for foreign sanctuary; rural-base proxies (like noncontiguous state).
+All measured through their logit coefficients.
+
+For H9:
+The theoretical estimand: the true causal effect of per-capita income (as a proxy for state capacity) on civil war onset probability.
+The empirical estimand: $1,000 less per capita income is associated with about 41% greater annual odds of civil war onset, other variables held constant.
+
+For H10:
+The theoretical estimand: the true causal effect of each structural condition (new state, political instability, partial democracy, population size, noncontiguity, foreign support, resource lootability, oil wealth) on civil war onset.
+The empirical estimand: the estimated logit coefficients for:
+•	new state dummy
+•	instability indicator
+•	“anocracy” dummy
+•	log(population)
+•	noncontiguous-state dummy
+•	external support indicators
+•	mineral/resource proxies (where available)
+•	oil-exporter dummy
+All represent the sample analogues of the theoretical causal effects.
+
+For H11:
+The theoretical estimand: the true conditional marginal effects of democracy, civil liberties, and inequality given income, predicted to be close to zero:
+The empirical estimand: the estimated (near-zero) coefficients on democracy, civil liberties, and inequality in models that include income as a control. In other words, the magnitude of these partial effects in the logit model.
+
+Across all hypotheses, the theoretical estimands in this article are population-level causal quantities describing how factors such as ethnic diversity, income, or geography change the true probability of civil war onset. The empirical estimands are the sample analogues of these quantities, logit coefficients or interaction terms estimated from country-year data. The paper states these hypotheses verbally but never defines the corresponding causal quantities or shows how the logit estimates relate to them. Interaction effects (e.g., for H2) are especially unclear because the authors report only direction, not numerical values.
+The authors could make the estimands clearer by stating, even in simple mathematical terms, what exact causal effects each hypothesis is aiming at. For example, a marginal change in the probability of civil war or a difference between two types of countries. They could then show how the logit coefficients they estimate are meant to approximate those quantities. It would also help if they reported all the relevant coefficients, including the interaction terms, rather than only describing their signs. This might make the empirical estimands much easier to understand and directly connect them to the theoretical ones.
+
+
+3. Identification Strategy
+The authors identify their causal effects by estimating country-year logit models of civil war onset with lagged predictors and a large set of controls. Lagging variables like income and instability helps reduce reverse causality, and conditioning on factors such as population, terrain, regime type, prior war, and oil production is meant to hold other causes of conflict constant. They also run several robustness checks, such as excluding anticolonial wars and using alternative civil war definitions, to show that the main income and insurgency-related effects remain similar. In this way, the authors argue that the empirical logit coefficients are reasonable approximations of the theoretical causal effects they discuss.
+But personally, I am not fully convinced that this strategy isolates the causal effects the authors claim. The identification still relies heavily on observational controls, and many potential confounders (informal institutions/external interventions) are difficult to measure or fully account for.
+
+
+4. Assessment of Findings
+The paper provides a persuasive empirical challenge to ethnic-based explanations of civil war. Income per capita consistently predicts civil war onse, while ethnic fractionalization does not. These findings are robust within the correlational framework.
+
+Does the identification strategy support the authors’ claims?
+The paper uses cross-national logit regressions with control variables, which can show correlations, but this does not constitute a credible causal identification strategy. As a result, the evidence supports their explanatory argument (insurgency conditions matter more than ethnic diversity) but cannot demonstrate causal effects.
+
+Can the regression coefficients be interpreted as causal effects?
+No. Because the authors do not address omitted variable bias, reverse causality, or unobserved state-capacity factors, the coefficients cannot be interpreted as causal. They show associations consistent with the theory, not identified causal relationships.
+
+Does the model adequately represent the real-world data-generating process?
+Civil war dynamics are complex, involving temporal dependence, within-country variation, and regional spillovers. The country-year logit model captures broad patterns but not the full structure of conflict processes.
+
+Does the data credibly measure the phenomena studied?
+Civil war onset is clearly defined, and the dataset is transparent. However, key variables such as income, state capacity, and fractionalization are measured with noise or crude proxies. These limitations reduce the credibility of strong causal claims but still allow for useful descriptive analysis.
+
+
+5. Broader Contribution
+Despite the limitations in causal identification, this paper still makes an important contribution to our understanding of civil conflict. It shifts the focus away from ethnic diversity as the primary explanation and instead emphasizes state capacity, poverty, and the feasibility of insurgency. The authors present a coherent framework that links weak policing, low income, political instability, and geography to civil war onset, and this framework has shaped much of the subsequent research in political science. Their dataset, coding choices, and empirical approach have also influenced many later studies, including work that ultimately disagreed with their conclusions. The paper further offers policy-relevant insights by suggesting that strengthening the state and reducing opportunities for insurgency may be more effective than concentrating solely on managing ethnic divisions.
+
+Part 2
+
+```{r}
+# Clear the workspace so nothing from earlier work affects the analysis
+rm(list = ls())
+
+# For the visualizations
+library(ggplot2)
+
+# Load the dataset 
+
+therm <- read.csv("C:/Users/wenye/Documents/GitHub/pols_602/data/thermometers.csv",
+                  stringsAsFactors = TRUE)
+
+# Take a quick look at the data to make sure it's loaded correctly
+head(therm)
+names(therm)
+
+# Create a new age variable based on birth year 
+# The survey was conducted in 2017, so age = 2017 - birth year
+therm$age <- 2017 - therm$birth_year
+summary(therm$age)
+
+# Identify all feeling thermometer variables (start with "ft_")
+thermometer_vars <- names(therm)[grep("^ft_", names(therm))]
+therm_var <- "ft_black"
+therm_var
+
+# Create a unified "feeling" variable for easier use in the analysis
+therm$feeling <- therm[[therm_var]]
+
+# choose party_id as the categorical demographic variable
+demographic_var <- "party_id"
+table(therm$party_id)
+
+# Look at the overall distribution (central tendency + spread)
+summary(therm$feeling)
+sd(therm$feeling, na.rm = TRUE)
+
+# Histogram of the feeling thermometer for all respondents
+hist(therm$feeling,
+     main = paste("Histogram of", therm_var, "(all respondents)"),
+     xlab = "Feeling thermometer (0-100)",
+     col = "lightblue",
+     border = "white")
+
+# Density plot to see a smoothed distribution of the thermometer
+plot(density(therm$feeling, na.rm = TRUE),
+     main = paste("Density of", therm_var, "(all respondents)"),
+     xlab = "Feeling thermometer (0-100)")
+
+# Compute mean, median, and standard deviation by party_id
+mean_by_party <- tapply(therm$feeling,
+                        therm$party_id,
+                        mean,
+                        na.rm = TRUE)
+
+median_by_party <- tapply(therm$feeling,
+                          therm$party_id,
+                          median,
+                          na.rm = TRUE)
+
+sd_by_party <- tapply(therm$feeling,
+                      therm$party_id,
+                      sd,
+                      na.rm = TRUE)
+
+# Print the results to compare across party groups
+mean_by_party
+median_by_party
+sd_by_party
+
+# Boxplot showing feeling thermometer distributions by party
+boxplot(feeling ~ party_id,
+        data = therm,
+        main = paste("Feeling thermometer by party_id (", therm_var, ")", sep = ""),
+        xlab = "party_id",
+        ylab = "Feeling thermometer (0-100)",
+        col = "lightgray",
+        outline = FALSE)
+
+# Create a set of small histograms for each party category
+par(mfrow = c(2, 2))  # Show multiple plots at once
+for (lvl in levels(therm$party_id)) {
+  hist(therm$feeling[therm$party_id == lvl],
+       main = paste("Histogram of", therm_var, "\nparty_id =", lvl),
+       xlab = "Feeling thermometer (0-100)",
+       col = "lightgreen",
+       border = "white")
+}
+par(mfrow = c(1, 1))  # Reset back to a single plot layout
+
+# Fit a regression model to estimate the conditional means of the thermometer
+model1 <- lm(feeling ~ party_id, data = therm)
+summary(model1)
+
+# Check the levels of party_id before filtering
+levels(therm$party_id)
+
+# Create a new dataset with Democrats and Republicans only
+two_party <- subset(therm,
+                    party_id %in% c("Democrat", "Republican"))
+
+table(two_party$party_id)
+
+# Create a binary version of party_id: 1 = Republican, 0 = Democrat
+two_party$party_binary <- ifelse(two_party$party_id == "Republican", 1, 0)
+# two_party$party_binary 
+table(two_party$party_binary, two_party$party_id)
+
+# Make sure demographic variables are stored as factors
+two_party$sex  <- as.factor(two_party$sex)
+two_party$race <- as.factor(two_party$race)
+two_party$educ <- as.factor(two_party$educ)
+
+###############################################
+# MULTIPLE LINEAR REGRESSION 
+###############################################
+
+# Build a multiple linear regression model (LPM) predicting party identity
+# include:
+#   - feeling thermometer (main predictor)
+#   - age as a demographic control
+#   - an interaction term (feeling × sex)
+# Justification:
+#   I include the feeling thermometer toward Black people because racial attitudes
+#   are known to be strongly associated with partisan identification in the U.S.
+#   Age is included because political preferences tend to vary by age.
+#   Adding the interaction feeling × sex allows the effect of the thermometer 
+#   to differ between men and women, which is realistic in public opinion data.
+#   Overall, this model gives me both a main effect and a conditional effect,
+#   and includes substantive demographic controls, so I think it’s reasonable.
+model2 <- lm(party_binary ~ feeling * sex + age,
+             data = two_party)
+summary(model2)
+
+
+# The coefficients in this linear probability model represent:
+#   "the change in the predicted probability of being Republican
+#    associated with a one-unit increase in the predictor,
+#    holding all other variables constant."
+# For example, the coefficient on feeling tells me how the 
+# probability of identifying as Republican changes when the 
+# thermometer score increases by 1 point (0–100 scale), 
+# for the reference sex group.
+
+
+# Generate a sequence of thermometer values for prediction
+feeling_seq <- seq(from = 0, to = 100, by = 1)
+
+# Hold age constant at its mean for this two-party sample
+mean_age <- mean(two_party$age, na.rm = TRUE)
+
+# Pick a reference sex category (the first factor level)
+sex_ref <- levels(two_party$sex)[1]
+
+# Build a new data frame for generating predicted values
+newdata <- data.frame(
+  feeling = feeling_seq,
+  age     = mean_age,
+  sex     = factor(sex_ref, levels = levels(two_party$sex))
+)
+
+# Predict the probability of being Republican across different thermometer scores
+predicted_prob <- predict(model2, newdata = newdata)
+
+# Plot the predicted probabilities against the thermometer scores
+plot(feeling_seq, predicted_prob,
+     type = "l",
+     ylim = c(0, 1),
+     xlab = "Feeling thermometer (0-100)",
+     ylab = "Predicted probability of being Republican",
+     main = paste("Predicted P(Republican) vs", therm_var,
+                  "\nsex =", sex_ref, ", age = mean age"))
+
+# Add reference lines at 0 and 1 for readability
+abline(h = 0, lty = 2, col = "gray")
+abline(h = 1, lty = 2, col = "gray")
+
+# If the dataset has more than one sex category, plot the second one as well
+# This helps visualize how the interaction affects the predicted probabilities.
+if (length(levels(two_party$sex)) >= 2) {
+  sex_other <- levels(two_party$sex)[2]
+  
+  newdata2 <- data.frame(
+    feeling = feeling_seq,
+    age     = mean_age,
+    sex     = factor(sex_other, levels = levels(two_party$sex))
+  )
+  
+  predicted_prob2 <- predict(model2, newdata = newdata2)
+  
+  lines(feeling_seq, predicted_prob2, lty = 2)
+  
+  legend("topright",
+         legend = c(sex_ref, sex_other),
+         lty = c(1, 2),
+         bty = "n")
+}
+
+###################################################
+# Interpretation of results:
+###################################################
+
+#   The plotted line shows how the predicted probability of being Republican 
+#   changes as the feeling thermometer score increases. 
+#   If the slope is positive, then warmer feelings toward the group 
+#   are associated with a higher probability of identifying as Republican 
+#   (for the reference sex and average age). 
+#   The presence of two lines (one per sex category) shows whether the 
+#   effect differs by gender due to the interaction term.
+#
+# Can this be interpreted as causal?
+#   Probably not. This is observational survey data, and the model does not 
+#   control for unobserved confounders or reverse causality. 
+#   Political identity could influence thermometer ratings instead of the opposite. 
+#   So the results should be interpreted as correlations, not causal effects.
+
+
+```
+

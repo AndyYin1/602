@@ -1,0 +1,235 @@
+---
+title: "Problem Set 4"
+author: "Wenye Yin"
+date: "2025-11-27"
+output:
+  pdf_document: default
+  html_document: default
+---
+Part 1  
+
+1. A confounder is a variable that causally affects both the exposure and the outcome, creating a non-causal association that should be blocked by adjusting for it (e.g., via regression or stratification). A collider is a variable that is causally affected by two (or more) variables, such as both the exposure and outcome; before conditioning, it does not create an association between them. We typically adjust for confounders to close backdoor paths, but we should avoid conditioning on colliders because that can open spurious paths and bias effect estimates.
+
+2. Conditioning on a collider (by restricting, stratifying, or adjusting for it) makes its parents statistically associated even if they were independent before. In DAG terms, conditioning “opens” the path through the collider, creating a non-causal association that can look like a real effect. For example, the birth-weight paradox where conditioning on birthweight induces a misleading protective association of smoking with infant mortality.   
+
+3. Statistical summaries (means, correlations, regression coefficients) only describe associations in the observed data; they do not reveal the underlying causal structure. The causal quartet shows four datasets with identical regression slopes and correlations between exposure, outcome, and a third variable, but where that third variable is a confounder, collider, mediator, or part of M-bias, implying different adjustment rules. Deciding whether to control for a variable therefore requires assumptions or knowledge about the data-generating mechanism, not just the numbers.
+
+4. A “kitchen sink” regression is a multivariable model where the analyst throws in all available variables (and then often uses stepwise selection) without a causal plan, treating the survivors as “independent risk factors.” This approach ignores directionality, mixes confounders, mediators, and colliders, inflates type I error via multiple testing, risks overfitting and unstable estimates, and sidelines subject-matter knowledge. As a result, the coefficients rarely have a clear or valid causal interpretation.
+
+5. A backdoor path is any non-causal route from the exposure to the outcome that begins with an arrow pointing into the exposure and can transmit confounding associations. Multiple regression helps block these paths by conditioning on a suitable set of confounders, which can be identified using tools such as DAGs. This approach closes the backdoor routes while also avoiding unnecessary adjustment for colliders or mediators. When the chosen adjustment set satisfies the backdoor criterion, the regression coefficient on the exposure can be interpreted, under the usual assumptions, as its causal effect.
+
+
+Part 2
+Social causal relationship  
+
+Treatment (T): strength of feminist movement in a Chinese province
+Outcome (Y): proportion of female officials in that province  
+
+Confounder (C):
+C = economic development / urbanization level
+(More developed & urban areas tend to have stronger feminist movements and more female officials.)
+
+Mediator (M):
+M = adoption of gender-equality policies inside government
+(Feminism → pressure for gender policies → more female officials.)
+
+Collider (K):
+K = media attention to “women in politics”
+(Stronger feminism → more coverage; more female officials → more coverage. If we condition on K, I open a collider path.)
+
+Exogenous variable affecting Y only (E_Y):
+E_Y = a central quota rule for female representation that is purely top-down
+(Affects Y directly, but doesn’t affect T, C, M, or K.)
+
+Exogenous variable affecting T only (E_T, the “instrument”):
+E_T = historical presence of early women’s universities / NGOs
+(Drives local feminist development T, but does not directly affect Y except via T.)
+
+
+```{r}
+
+## =====
+## DAG 
+## =====
+## install.packages("dagitty")
+
+library(dagitty)
+
+dag_fem <- dagitty("
+dag {
+  T [exposure]
+  Y [outcome]
+
+  C   -> T
+  C   -> M
+  C   -> Y
+
+  E_T -> T
+  E_Y -> Y
+
+  T   -> M
+  T   -> Y
+  M   -> Y
+
+  T   -> K
+  Y   -> K
+}
+")
+
+# Arrange node positions for a clean layout
+coordinates(dag_fem) <- list(
+  x = c(
+    C   = 0,
+    E_T = 0,
+    T   = 1.5,
+    M   = 3,
+    Y   = 4.5,
+    E_Y = 4.5,
+    K   = 4.5
+  ),
+  y = c(
+    C   = 1.5,
+    E_T = 0.2,
+    T   = 1.5,
+    M   = 1.5,
+    Y   = 1.5,
+    E_Y = 2.7,
+    K   = 0.3
+  )
+)
+
+par(mar = c(1, 1, 1, 1))   # smaller margins
+plot(dag_fem,
+     cex = 1.4,            # larger node labels
+     lwd = 1.4)            # thicker arrows
+
+
+## =========================================================
+## Simulation: Feminist movement (T) -> Female officials (Y)
+## =========================================================
+set.seed(123) # For reproductivity
+n <- 2000 #sample size
+
+# Exogenous variables (no parents in DAG)
+C   <- rnorm(n, 0, 1)  # Confounder: economic development
+E_T <- rnorm(n, 0, 1)  # Instrument: affects T only
+E_Y <- rnorm(n, 0, 1)  # Exogenous: affects Y only
+
+# Error terms
+eps_T <- rnorm(n, 0, 1)
+eps_M <- rnorm(n, 0, 1)
+eps_Y <- rnorm(n, 0, 1)
+eps_K <- rnorm(n, 0, 1)
+
+# Treatment T: strength of feminist movement
+T <- 0.8 * C + 0.7 * E_T + eps_T
+
+# Mediator M: gender-equality policy adoption
+M <- 0.6 * T + 0.5 * C + eps_M
+
+# Outcome Y: share of female officials
+# True direct effect of T on Y = 1.0
+Y <- 1.0 * T + 0.9 * M + 0.7 * C + 0.8 * E_Y + eps_Y
+
+# Collider K: media attention to “women in politics”
+K <- 0.7 * T + 0.7 * Y + eps_K
+
+dat <- data.frame(T, Y, C, M, K, E_T, E_Y)
+
+## =========================================================
+## 1. Direct effect of T on Y (for reference)
+## =========================================================
+## I control for:
+##  - C (confounder)
+##  - M (mediator) to block the mediated path T -> M -> Y
+## This estimates the direct (non-mediated) effect of T on Y.
+
+model_direct <- lm(Y ~ T + C + M + E_Y, data = dat)
+summary(model_direct)
+
+
+## =========================================================
+## 2. Total effect of T on Y
+##    (How does the model change to estimate total effect?)
+## =========================================================
+## To get the TOTAL effect, I still control for C (confounder),
+## BUT REMOVE M (the mediator), so that both:
+##  - direct path T -> Y
+##  - indirect path T -> M -> Y
+## are included in the estimate of T.
+##
+## Simply,
+##   the model changes by dropping the mediator M.
+##   Direct effect:  Y ~ T + C + M (+ E_Y)
+##   Total effect:   Y ~ T + C     (+ E_Y)
+
+model_total <- lm(Y ~ T + C + E_Y, data = dat)
+summary(model_total)
+
+
+## =========================================================
+## 3. Add collider / exogenous Y variable / instrument
+##    (One at a time)
+## =========================================================
+## Base total-effect model (no extra controls):
+model_total_base <- lm(Y ~ T + C, data = dat)
+summary(model_total_base)
+
+## 3a. Control for the collider K
+## K is a collider on T -> K <- Y.
+## Conditioning on K opens a spurious path between T and Y,
+## so it introduces collider bias.
+##   Adding K makes the T coefficient biased (no longer a
+##   clean causal effect).
+
+model_plus_K <- lm(Y ~ T + C + K, data = dat)
+summary(model_plus_K)
+
+## 3b. Control for exogenous Y-only variable E_Y
+## E_Y affects Y only, not T. It is not a confounder.
+## Controlling for E_Y does NOT bias the effect of T;
+## it mainly reduces residual variance and can improve precision.
+## So,
+##   adding E_Y does not change the causal meaning of the
+##   T coefficient; it can make estimates more precise.
+
+model_plus_EY <- lm(Y ~ T + C + E_Y, data = dat)
+summary(model_plus_EY)
+
+## 3c. Control for instrument E_T (affects T only)
+## E_T affects T but not Y directly. In OLS, controlling for
+## E_T is unnecessary and does not help identification.
+## It may slightly change estimates via collinearity, but
+## does not systematically remove bias.
+## So,
+##   adding E_T is not needed to estimate the causal effect
+##   of T; it usually leaves the T coefficient similar in
+##   expectation, but it is not a useful control variable.
+
+model_plus_ET <- lm(Y ~ T + C + E_T, data = dat)
+summary(model_plus_ET)
+
+
+## =========================================================
+## 4. How to choose which variables to include in a model?
+## =========================================================
+
+## - Include CONFUNDERS (common causes of T and Y)
+##   to block backdoor paths and remove confounding bias.
+## - Do NOT include COLLIDERS, because conditioning on them
+##   creates spurious associations and bias.
+## - Include MEDIATORS only when you want the DIRECT effect;
+##   exclude them when you want the TOTAL effect.
+## - Exogenous predictors that affect only Y (like E_Y) can
+##   be added to improve precision but are not required for
+##   causal identification.
+## - Instruments (like E_T, affecting T only) should not be
+##   used as control variables in simple OLS; they are for
+##   IV methods.
+## - Most importantly, variable choice should follow a DAG
+##   and domain knowledge, not just p-values or correlations.
+
+
+```
+
+
